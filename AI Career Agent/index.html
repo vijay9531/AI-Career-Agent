@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathCraft AI - Dynamic Career Roadmap Generator</title>
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Generate a personalized 30-day career roadmap, skill checklist, custom portfolio project plans, and structured interview preparations using generative AI.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧭</text></svg>">
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="style.css">
+  <!-- FontAwesome & Google Fonts -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <!-- Header Bar -->
+  <header>
+    <div class="logo">
+      <i class="fa-solid fa-compass"></i>
+      <span>PathCraft AI</span>
+    </div>
+    <div>
+      <button class="settings-trigger" id="openSettingsBtn" title="API Configuration">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- LOADING OVERLAY SCREEN -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-spinner"></div>
+    <h3 id="loaderText">Synthesizing career algorithms...</h3>
+    <p style="color: var(--text-secondary); font-size: 14px;">Please wait while our AI engine charts your milestones.</p>
+  </div>
+
+  <!-- SETTINGS MODAL (API Configuration) -->
+  <!-- SETTINGS MODAL (API Configuration) -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal-card glass-panel animate-in" style="max-width: 480px;">
+      <span class="modal-close" id="closeSettingsBtn">&times;</span>
+      <h3><i class="fa-solid fa-sliders" style="color: var(--primary-glow); margin-right: 8px;"></i> AI Engine Setup</h3>
+      <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Configure your API keys to unlock real-time custom pathways and interactive AI chatbot coaching.</p>
+      
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label for="activeEngineSelect">Select Active AI Engine</label>
+        <select id="activeEngineSelect" style="width: 100%;">
+          <option value="offline">Offline Local Presets (No API key needed)</option>
+          <option value="claude">Anthropic Claude Engine (Requires Claude Key)</option>
+          <option value="gemini">Google Gemini Engine (Requires Gemini Key)</option>
+          <option value="llama">Meta Llama 4 Engine (Requires OpenRouter Key)</option>
+          <option value="groq">Groq Engine (Llama 3.3 - Ultra Fast)</option>
+        </select>
+      </div>
+
+      <!-- Claude API Key Section -->
+      <div class="engine-key-section" id="claudeKeySection" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label for="claudeKeyInput">Anthropic Claude API Key</label>
+          <input type="password" id="claudeKeyInput" placeholder="sk-ant-api03..." autocomplete="off">
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 4px;"></i> Don't have a key? 
+          <a href="https://console.anthropic.com/" target="_blank" style="color: var(--primary-glow); text-decoration: none;">Get a Claude API Key here <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i></a>
+        </div>
+      </div>
+
+      <!-- Gemini API Key Section -->
+      <div class="engine-key-section" id="geminiKeySection" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label for="geminiKeyInput">Google Gemini API Key</label>
+          <input type="password" id="geminiKeyInput" placeholder="Enter Gemini API Key..." autocomplete="off">
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 4px;"></i> Don't have a key? 
+          <a href="https://aistudio.google.com/" target="_blank" style="color: var(--primary-glow); text-decoration: none;">Get a Gemini API Key here <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i></a>
+        </div>
+      </div>
+
+      <!-- Llama API Key Section -->
+      <div class="engine-key-section" id="llamaKeySection" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label for="llamaKeyInput">OpenRouter API Key (Llama 4)</label>
+          <input type="password" id="llamaKeyInput" placeholder="sk-or-v1-..." autocomplete="off">
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 4px;"></i> Don't have a key? 
+          <a href="https://openrouter.ai/" target="_blank" style="color: var(--primary-glow); text-decoration: none;">Get an OpenRouter API Key here <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i></a>
+        </div>
+      </div>
+
+      <!-- Groq API Key Section -->
+      <div class="engine-key-section" id="groqKeySection" style="display: none; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px; margin-bottom: 16px;">
+        <div class="form-group">
+          <label for="groqKeyInput">Groq API Key</label>
+          <input type="password" id="groqKeyInput" placeholder="gsk_..." autocomplete="off">
+        </div>
+        <div style="font-size: 12px; color: var(--text-secondary); margin-top: 6px;">
+          <i class="fa-solid fa-circle-info" style="color: var(--accent-cyan); margin-right: 4px;"></i> Don't have a key? 
+          <a href="https://console.groq.com/" target="_blank" style="color: var(--primary-glow); text-decoration: none;">Get a Groq API Key here <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 10px;"></i></a>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 12px; justify-content: flex-end; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 16px;">
+        <button class="btn-secondary" id="clearAllKeysBtn">Clear All Configuration</button>
+        <button class="btn-glow" id="saveKeysBtn">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MULTI-STEP WIZARD (Questionnaire UI) -->
+  <main class="wizard-container" id="wizardContainer">
+    <div class="wizard-card glass-panel">
+      <!-- Steps Indicator -->
+      <div class="wizard-progress">
+        <div class="progress-line" id="wizardProgressLine"></div>
+        <div class="progress-dot active" id="dot1">1</div>
+        <div class="progress-dot" id="dot2">2</div>
+        <div class="progress-dot" id="dot3">3</div>
+      </div>
+
+      <!-- Step 1: Student Background -->
+      <div class="wizard-step active" id="step1">
+        <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-graduation-cap" style="color: var(--primary-glow); margin-right: 8px;"></i> Your Background</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Tell us about your educational status and prior programming experience.</p>
+        
+        <div class="form-group">
+          <label for="studentDegree">Education Level / Year</label>
+          <select id="studentDegree">
+            <option value="B.Tech 1st Year">B.Tech 1st Year</option>
+            <option value="B.Tech 2nd Year" selected>B.Tech 2nd-Year Student</option>
+            <option value="B.Tech 3rd Year">B.Tech 3rd Year</option>
+            <option value="B.Tech 4th Year">B.Tech 4th Year / Final Year</option>
+            <option value="BCA / MCA Student">BCA / MCA Student</option>
+            <option value="Non-CS Graduate">Non-CS Graduate / Career Changer</option>
+            <option value="Self-Taught Beginner">Self-Taught Absolute Beginner</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="priorExp">Prior Coding Experience</label>
+          <input type="text" id="priorExp" placeholder="e.g. Basic Python, HTML/CSS, none at all..." value="Basic Python & C++ fundamentals">
+        </div>
+      </div>
+
+      <!-- Step 2: Target Career Selection -->
+      <div class="wizard-step" id="step2">
+        <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-bullseye" style="color: var(--primary-glow); margin-right: 8px;"></i> Target Horizon</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Choose a pre-defined vector or enter a custom destination.</p>
+        
+        <div class="form-group">
+          <label for="careerPreset">Select Career Track</label>
+          <select id="careerPreset">
+            <option value="webdev" selected>Full-Stack Web Development</option>
+            <option value="datascience">Data Science & Analytics</option>
+            <option value="ai">Artificial Intelligence / Machine Learning</option>
+            <option value="cybersecurity">Cybersecurity & Ethical Hacking</option>
+            <option value="devops">DevOps & Cloud Infrastructure</option>
+            <option value="custom">-- Custom Specialization (Define below) --</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="customCareerGroup" style="display: none;">
+          <label for="customCareer">Specify Career Path</label>
+          <input type="text" id="customCareer" placeholder="e.g. Data Analyst, Blockchain Engineer, iOS Developer...">
+        </div>
+      </div>
+
+      <!-- Step 3: Pacing & Core Options -->
+      <div class="wizard-step" id="step3">
+        <h2 style="margin-bottom: 8px;"><i class="fa-solid fa-bolt" style="color: var(--primary-glow); margin-right: 8px;"></i> Commitment Level</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Select your timeline learning pace and coach styles.</p>
+        
+        <div class="form-group">
+          <label>Daily Learning Commitment</label>
+          <div class="grid-options">
+            <div class="option-card" data-pace="slow">
+              <i class="fa-solid fa-mug-hot"></i>
+              <span style="font-weight: 600;">Relaxed Pace</span>
+              <span style="font-size: 12px; color: var(--text-secondary); text-align: center;">1-2 Hours/Day</span>
+            </div>
+            <div class="option-card selected" data-pace="medium">
+              <i class="fa-solid fa-gauge-simple-high"></i>
+              <span style="font-weight: 600;">Balanced Pace</span>
+              <span style="font-size: 12px; color: var(--text-secondary); text-align: center;">3 Hours/Day</span>
+            </div>
+            <div class="option-card" data-pace="intense">
+              <i class="fa-solid fa-fire"></i>
+              <span style="font-weight: 600;">Intense Pace</span>
+              <span style="font-size: 12px; color: var(--text-secondary); text-align: center;">5+ Hours/Day</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top: 24px;">
+          <label for="coachStyle">AI Career Coach Tone</label>
+          <select id="coachStyle">
+            <option value="supportive" selected>Supportive Mentor (Encouraging & detailed)</option>
+            <option value="strict">Strict Drill Instructor (No-nonsense & metrics-oriented)</option>
+            <option value="gamified">Guild Master (RPG-like skill points & quests)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Actions Buttons -->
+      <div class="form-actions">
+        <button class="btn-secondary" id="prevBtn" style="visibility: hidden;"><i class="fa-solid fa-arrow-left"></i> Back</button>
+        <button class="btn-glow" id="nextBtn">Continue <i class="fa-solid fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </main>
+
+  <!-- INTERACTIVE ROADMAP DASHBOARD -->
+  <div class="dashboard-container" id="dashboardContainer">
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+      <a class="nav-item active" data-tab="overview">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Overview</span>
+      </a>
+      <a class="nav-item" data-tab="timeline">
+        <i class="fa-solid fa-calendar-days"></i>
+        <span>30-Day Timeline</span>
+      </a>
+      <a class="nav-item" data-tab="skills">
+        <i class="fa-solid fa-circle-nodes"></i>
+        <span>Skill Matrix</span>
+      </a>
+      <a class="nav-item" data-tab="projects">
+        <i class="fa-solid fa-laptop-code"></i>
+        <span>Project Arena</span>
+      </a>
+      <a class="nav-item" data-tab="prep">
+        <i class="fa-solid fa-vault"></i>
+        <span>Prep Vault</span>
+      </a>
+      <a class="nav-item" data-tab="assist">
+        <i class="fa-solid fa-book-open"></i>
+        <span>AI Resource Hub</span>
+      </a>
+      <a class="nav-item" data-tab="chat">
+        <i class="fa-solid fa-comments"></i>
+        <span>AI Coach Chat</span>
+      </a>
+      
+      <div style="margin-top: auto; padding: 10px;">
+        <button class="btn-secondary" id="restartWizardBtn" style="width: 100%; justify-content: center; padding: 10px;">
+          <i class="fa-solid fa-rotate-left"></i> <span>Reset Career</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Dashboard Views -->
+    <main class="main-content">
+      
+      <!-- TAB 1: OVERVIEW -->
+      <section class="dashboard-tab active" id="tab-overview">
+        <div class="welcome-banner">
+          <div class="welcome-info">
+            <h2 id="dashboardHeadline">Designing your roadmap...</h2>
+            <p id="dashboardBio">Please wait, your custom objectives are generating.</p>
+          </div>
+          <div class="dashboard-indicator-badge" id="apiModeBadge" style="background: rgba(16, 185, 129, 0.1); color: var(--success-glow); padding: 8px 16px; border-radius: 50px; font-size: 13px; font-weight: 600;">
+            <i class="fa-solid fa-wifi"></i> Offline Engine
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <!-- Main Details -->
+          <div class="glass-panel" style="padding: 30px;">
+            <h3 style="font-size: 20px; margin-bottom: 16px;"><i class="fa-solid fa-compass" style="color: var(--primary-glow); margin-right: 8px;"></i> Vector Path Summary</h3>
+            <p id="pathFullDescription" style="color: var(--text-secondary); margin-bottom: 24px;"></p>
+            
+            <div class="quick-stats">
+              <div class="stat-card glass-panel">
+                <div class="stat-card-header">
+                  <i class="fa-solid fa-wallet"></i>
+                  <span>Est. Salary Trend</span>
+                </div>
+                <h4 id="statSalary">$0</h4>
+              </div>
+              <div class="stat-card glass-panel">
+                <div class="stat-card-header">
+                  <i class="fa-solid fa-business-time"></i>
+                  <span>Market Demand</span>
+                </div>
+                <h4 id="statDemand">High</h4>
+              </div>
+              <div class="stat-card glass-panel">
+                <div class="stat-card-header">
+                  <i class="fa-solid fa-hourglass"></i>
+                  <span>Target Commits</span>
+                </div>
+                <h4 id="statPace">3h/day</h4>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Ring Card -->
+          <div class="glass-panel progress-dial-container">
+            <h3 style="font-size: 18px; margin-bottom: 20px;"><i class="fa-solid fa-circle-notch" style="color: var(--secondary-glow); margin-right: 8px;"></i> Path Mastery</h3>
+            <div class="circular-progress" id="overviewCircularProgress">
+              <span class="progress-value" id="progressValueText">0%</span>
+            </div>
+            <div style="text-align: center;">
+              <p id="progressSubText" style="font-size: 14px; font-weight: 500;">0/30 Days Complete</p>
+              <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Click the 30-Day Timeline to check off completed days!</p>
+            </div>
+        </div>
+
+        <!-- LeetCode/GitHub-style Contribution Heatmap -->
+        <div class="glass-panel heatmap-container" style="margin-top: 30px; padding: 30px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; color: var(--text-primary);"><i class="fa-solid fa-fire" style="color: #ff7a00; margin-right: 8px; filter: drop-shadow(0 0 6px rgba(255,122,0,0.4));"></i> 30-Day Learning Activity Heatmap</h3>
+            <div class="heatmap-legend" style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary);">
+              <span>Less</span>
+              <div class="legend-cell level-0"></div>
+              <div class="legend-cell level-1"></div>
+              <div class="legend-cell level-2"></div>
+              <div class="legend-cell level-3"></div>
+              <div class="legend-cell level-4"></div>
+              <span>More</span>
+            </div>
+          </div>
+          
+          <div class="heatmap-grid-wrapper">
+            <div class="heatmap-y-labels">
+              <span>Days 1-10</span>
+              <span>Days 11-20</span>
+              <span>Days 21-30</span>
+            </div>
+            <div class="heatmap-grid" id="heatmapGrid">
+              <!-- 30 Dynamic day squares will generate here -->
+            </div>
+          </div>
+          <p style="font-size: 12px; color: var(--text-secondary); margin-top: 14px; text-align: center;"><i class="fa-regular fa-lightbulb" style="color: var(--accent-cyan);"></i> Tip: Checking off daily tasks in the 30-Day Timeline lights up your squares! Click any square to navigate directly to that day's lessons.</p>
+        </div>
+      </section>
+
+      <!-- TAB 2: 30-DAY TIMELINE -->
+      <section class="dashboard-tab" id="tab-timeline">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <div>
+            <h2><i class="fa-solid fa-calendar-check" style="color: var(--primary-glow); margin-right: 8px;"></i> 30-Day Timeline</h2>
+            <p style="color: var(--text-secondary);">Your personalized week-by-week learning syllabus checklist.</p>
+          </div>
+          <button class="btn-secondary" id="expandAllWeeksBtn"><i class="fa-solid fa-arrows-up-down"></i> Expand All</button>
+        </div>
+
+        <div class="timeline-accordion" id="timelineAccordionContainer">
+          <!-- Dynamic Week cards will insert here -->
+        </div>
+      </section>
+
+      <!-- TAB 3: SKILLS MATRIX -->
+      <section class="dashboard-tab" id="tab-skills">
+        <h2><i class="fa-solid fa-circle-nodes" style="color: var(--primary-glow); margin-right: 8px;"></i> Interactive Skill Matrix</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Gain path points by mastering and selecting individual core competencies.</p>
+
+        <div class="skills-matrix-container" id="skillsMatrixContainer">
+          <!-- Dynamic Skill Nodes Category Sections will insert here -->
+        </div>
+      </section>
+
+      <!-- TAB 4: PROJECT ARENA -->
+      <section class="dashboard-tab" id="tab-projects">
+        <h2><i class="fa-solid fa-cubes" style="color: var(--primary-glow); margin-right: 8px;"></i> Portfolio Project Arena</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Step-by-step guides to build 3 highly competitive, industry-aligned portfolio assets.</p>
+
+        <div class="projects-slider" id="projectsContainer">
+          <!-- Dynamic Project Cards will insert here -->
+        </div>
+      </section>
+
+      <!-- TAB 5: PREP VAULT -->
+      <section class="dashboard-tab" id="tab-prep">
+        <h2><i class="fa-solid fa-unlock-keyhole" style="color: var(--primary-glow); margin-right: 8px;"></i> Interview Prep Vault</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Accelerate landing the role with weekly interview syllabuses, model answers, and interactive flashcards.</p>
+
+        <div class="prep-vault-grid">
+          <!-- Left: Flashcards -->
+          <div class="glass-panel flashcard-section">
+            <h3 style="font-size: 18px; margin-bottom: 12px;"><i class="fa-solid fa-bolt-lightning" style="color: var(--accent-cyan); margin-right: 8px;"></i> Interactive Flashcards</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px; text-align: center;">Click card to flip, use controls to navigate terms.</p>
+            
+            <div class="flashcard" id="flashcardElement">
+              <div class="flashcard-inner">
+                <div class="flashcard-front">
+                  <h4 id="flashcardTerm">Term</h4>
+                  <p style="font-size: 12px; color: var(--text-secondary); margin-top: 10px;"><i class="fa-solid fa-rotate"></i> Click to reveal definition</p>
+                </div>
+                <div class="flashcard-back">
+                  <p id="flashcardDef">Definition goes here</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="flashcard-controls">
+              <button class="flashcard-btn" id="prevCardBtn"><i class="fa-solid fa-arrow-left"></i></button>
+              <span id="flashcardIndexText" style="align-self: center; font-size: 13px; font-weight: 600;">1 / 5</span>
+              <button class="flashcard-btn" id="nextCardBtn"><i class="fa-solid fa-arrow-right"></i></button>
+            </div>
+          </div>
+
+          <!-- Right: Q&A List -->
+          <div class="glass-panel" style="padding: 30px;">
+            <h3 style="font-size: 18px; margin-bottom: 16px;"><i class="fa-solid fa-question-circle" style="color: var(--primary-glow); margin-right: 8px;"></i> Behavioral & Technical Q&A</h3>
+            <div class="qna-list" id="qnaListContainer">
+              <!-- Dynamic Q&A items go here -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: AI RESOURCE HUB (AI ASSIST) -->
+      <section class="dashboard-tab" id="tab-assist">
+        <h2><i class="fa-solid fa-book-open" style="color: var(--primary-glow); margin-right: 8px;"></i> AI Assist - Resource Hub</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px;">Select any concept or search a topic to instantly retrieve documentation, cheat sheets, and curated YouTube video guides.</p>
+
+        <div class="assist-grid">
+          <!-- Left Panel: Concept Tags -->
+          <div class="glass-panel assist-control-panel">
+            <h3 style="font-size: 18px; margin-bottom: 12px;"><i class="fa-solid fa-tags" style="color: var(--accent-cyan); margin-right: 8px;"></i> Course Concepts</h3>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">Click any core topic below to automatically prompt the AI assistant for structured recommendations.</p>
+            
+            <div class="concept-tags-container" id="assistConceptTags">
+              <!-- Dynamic tags load here -->
+            </div>
+
+            <div class="assist-search-box" style="margin-top: 24px;">
+              <label for="assistQueryInput" style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px;">Or search a custom concept:</label>
+              <div style="display: flex; gap: 10px;">
+                <input type="text" id="assistQueryInput" class="chat-input" placeholder="e.g., React Context, Gradient Descent, Docker..." autocomplete="off">
+                <button class="btn-glow" id="searchAssistBtn" style="padding: 10px 20px;"><i class="fa-solid fa-magnifying-glass"></i></button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Panel: Results -->
+          <div class="glass-panel assist-results-panel">
+            <div class="results-header" id="assistResultsHeader" style="margin-bottom: 20px;">
+              <h3 style="font-size: 18px; color: var(--primary-glow);"><i class="fa-solid fa-wand-magic-sparkles" style="margin-right: 8px;"></i> Learning Assistant</h3>
+              <p style="font-size: 13px; color: var(--text-secondary); margin-top: 4px;" id="assistResultsSub">Select a concept on the left or type a custom search to begin.</p>
+            </div>
+
+            <!-- Loader -->
+            <div class="assist-loader" id="assistLoader" style="display: none; text-align: center; padding: 40px 0;">
+              <i class="fa-solid fa-circle-notch fa-spin fa-2x" style="color: var(--primary-glow); margin-bottom: 12px;"></i>
+              <p style="font-size: 14px; color: var(--text-secondary);">Querying AI Resource Catalog...</p>
+            </div>
+
+            <!-- Content -->
+            <div class="assist-content" id="assistContent" style="display: none;">
+              <!-- Docs & Cheat Sheets -->
+              <div class="resource-group">
+                <h4 style="font-size: 14px; color: var(--text-primary);"><i class="fa-solid fa-file-lines" style="color: var(--accent-cyan); margin-right: 8px;"></i> Reference Sheets & Docs</h4>
+                <div class="resource-links-grid" id="docLinksContainer">
+                  <!-- Dynamic Docs -->
+                </div>
+              </div>
+
+              <!-- YouTube Videos -->
+              <div class="resource-group" style="margin-top: 24px;">
+                <h4 style="font-size: 14px; color: var(--text-primary);"><i class="fa-brands fa-youtube" style="color: #ff0000; margin-right: 8px;"></i> YouTube Video Guides</h4>
+                <div class="video-suggestions-grid" id="videoLinksContainer">
+                  <!-- Dynamic Videos -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: AI CHATBOT -->
+      <section class="dashboard-tab" id="tab-chat">
+        <h2><i class="fa-solid fa-headset" style="color: var(--primary-glow); margin-right: 8px;"></i> Career Coach Assistant</h2>
+        <p style="color: var(--text-secondary);">Ask your AI mentor follow-up questions about this roadmap, specific daily lessons, or project debugging.</p>
+
+        <div class="chat-container glass-panel">
+          <div class="chat-box">
+            <div class="chat-feed" id="chatFeed">
+              <div class="chat-message assistant">
+                <p>Hello! I am your AI career coach. Congratulations on launching your roadmap objectives!</p>
+                <p>Feel free to ask me any question about your curriculum, daily tasks, or how to tackle the portfolio projects.</p>
+              </div>
+            </div>
+            <div class="chat-input-area">
+              <input type="text" class="chat-input" id="chatInput" placeholder="Ask a question about your path..." autocomplete="off">
+              <button class="btn-glow" id="sendChatBtn" style="padding: 10px 20px;"><i class="fa-solid fa-paper-plane"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- JavaScript files -->
+  <script src="roadmaps-data.js"></script>
+  <script src="claude-api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
